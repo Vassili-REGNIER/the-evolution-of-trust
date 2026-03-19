@@ -1,0 +1,191 @@
+# Second simulation: many strategies
+# More generations, matches, rounds and a zoo of strategies.
+
+simulation {
+    payoff {
+        temptation: 7
+        reward: 5
+        punishment: 2
+        sucker: 0
+    }
+
+    distribution {
+        strategy TitForTat: 10
+        strategy AlwaysDefect: 10
+        strategy AlwaysCooperate: 10
+        strategy SuspiciousTitForTat: 10
+        strategy GenerousTitForTat: 10
+        strategy TwoTitsForTat: 10
+        strategy RandomTrickster: 10
+        strategy Probe: 10
+        strategy ReverseTitForTat: 10
+        strategy Forgiver: 10
+        strategy HardGrudger: 10
+        strategy Random50: 10
+    }
+
+    selection_pressure: 1.3
+    mutation_rate: 5
+    number_of_generation: 500
+    matches_per_generation: 1000
+    rounds_per_match: 100
+}
+
+strategy TitForTat {
+    def react() {
+        if round_count == 1 {
+            return cooperate
+        }
+        if history.them[1] == defect {
+            return defect
+        }
+        return cooperate
+    }
+}
+
+strategy AlwaysDefect {
+    def react() {
+        return defect
+    }
+}
+
+strategy AlwaysCooperate {
+    def react() {
+        return cooperate
+    }
+}
+
+strategy SuspiciousTitForTat {
+    def react() {
+        if round_count == 1 {
+            return defect
+        }
+        if history.them[1] == defect {
+            return defect
+        }
+        return cooperate
+    }
+}
+
+strategy GenerousTitForTat {
+    def react() {
+        if round_count == 1 {
+            return cooperate
+        }
+        if history.them[1] == defect && chance(70%) {
+            return defect
+        }
+        if history.them[1] == defect {
+            return cooperate
+        }
+        return cooperate
+    }
+}
+
+strategy TwoTitsForTat {
+    def react() {
+        if round_count == 1 {
+            return cooperate
+        }
+        if round_count == 2 && history.them[1] == defect {
+            return defect
+        }
+        if round_count == 2 {
+            return cooperate
+        }
+        if history.them[1] == defect && history.them[2] == defect {
+            return defect
+        }
+        return cooperate
+    }
+}
+
+strategy RandomTrickster {
+    def react() {
+        if chance(20%) {
+            return defect
+        }
+        if history.them[1] == defect && history.them[2] == defect {
+            return defect
+        }
+        return cooperate
+    }
+}
+
+strategy Probe {
+    def react() {
+        if round_count == 1 {
+            return defect
+        }
+        if round_count == 2 {
+            return defect
+        }
+        if history.them[1] == defect {
+            return defect
+        }
+        return cooperate
+    }
+}
+
+strategy ReverseTitForTat {
+    def react() {
+        if round_count == 1 {
+            return cooperate
+        }
+        if history.them[1] == cooperate {
+            return defect
+        }
+        if history.them[1] == defect {
+            return cooperate
+        }
+        return cooperate
+    }
+}
+
+strategy Forgiver {
+    def react() {
+        if round_count == 1 {
+            return cooperate
+        }
+        if round_count == 2 && history.them[1] == defect {
+            return defect
+        }
+        if round_count == 2 {
+            return cooperate
+        }
+        if history.them[1] == defect && history.them[2] == defect {
+            return defect
+        }
+        return cooperate
+    }
+}
+
+strategy HardGrudger {
+    def react() {
+        if round_count == 1 {
+            return cooperate
+        }
+        if history.them[1] == defect {
+            return defect
+        }
+        if round_count == 3 && history.them[2] == defect {
+            return defect
+        }
+        if round_count == 4 && history.them[2] == defect {
+            return defect
+        }
+        if round_count == 4 && history.them[3] == defect {
+            return defect
+        }
+        return cooperate
+    }
+}
+
+strategy Random50 {
+    def react() {
+        if chance(50%) {
+            return defect
+        }
+        return cooperate
+    }
+}

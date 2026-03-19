@@ -1,0 +1,52 @@
+# Basic simulation: Tit-for-Tat vs Always Defect
+# Syntax: simulation block first (with payoff, distribution, params), then strategy definitions.
+
+simulation {
+    payoff {
+        temptation: 7
+        reward: 5
+        punishment: 2
+        sucker: 0
+    }
+
+    distribution {
+        strategy TitForTat: 50
+        strategy AlwaysDefect: 50
+    }
+
+    selection_pressure: 1.0
+    mutation_rate: 1
+    number_of_generation: 1000
+    matches_per_generation: 200
+    rounds_per_match: 20
+}
+
+strategy TitForTat {
+    def react() {
+        if round_count == 1 {
+            return cooperate
+        }
+        if history.them[1] == defect {
+            return defect
+        }
+        return cooperate
+    }
+}
+
+strategy AlwaysDefect {
+    def react() {
+        return defect
+    }
+}
+
+strategy RandomTrickster {
+    def react() {
+        if chance(20%) {
+            return defect
+        }
+        if history.them[1] == defect && history.them[2] == defect {
+            return defect
+        }
+        return cooperate
+    }
+}

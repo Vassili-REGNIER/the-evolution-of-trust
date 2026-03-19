@@ -1,0 +1,94 @@
+// Core definitions
+WHITESPACE = _{ " " | "\t" | "\r" | "\n" }
+COMMENT = _{ "#" ~ (!"\n" ~ ANY)* }
+number = @{ ASCII_DIGIT+ ~ ("." ~ ASCII_DIGIT+)? } // Matches int and potential decimals
+percentage = { number ~ "%" }
+identifier = @{ ASCII_ALPHANUMERIC+ }
+math_operator = { "==" | ">=" | "<=" | "!=" | ">" | "<" }
+
+
+// Structural keywords (Silent rules required for parsing, but hidden for the AST generator)
+simulation_key = _{ "simulation" }
+strategy_key = _{ "strategy" }
+distribution_key = _{ "distribution" }
+payoff_key = _{ "payoff" }
+def_func_key = _{ "def" }
+react_key = _{ "react" }
+if_key = _{ "if" }
+return_key = _{ "return" }
+history_key = _{ "history" }
+
+// Value keywords
+chance_key = { "chance" }
+temptation_key = { "temptation" }
+reward_key = { "reward" }
+punishment_key = { "punishment" }
+sucker_key = { "sucker" }
+
+cooperate_key = { "cooperate" }
+defect_key = { "defect" }
+action = { cooperate_key | defect_key }
+
+us_key = { "us" }
+them_key = { "them" }
+camp = { us_key | them_key }
+
+selection_pressure_key = { "selection_pressure" }
+mutation_rate_key = { "mutation_rate" }
+number_of_generation_key = { "number_of_generation" }
+matches_per_generation_key = { "matches_per_generation" }
+rounds_per_match_key = { "rounds_per_match" }
+
+// Builtin variables
+round_count_var = { "round_count" }
+history_var = { history_key ~ "." ~ camp ~ "[" ~ number ~ "]" }
+
+
+// Conditions
+value = { round_count_var | number }
+math_condition = { value ~ math_operator ~ value }
+chance_condition = { chance_key ~ "(" ~ percentage ~ ")" }
+history_condition = { history_var ~ "==" ~ action }
+
+condition = { or_condition }
+or_condition = { xor_condition ~ ("||" ~ xor_condition)* }
+xor_condition = { and_condition ~ ("^^" ~ and_condition)* }
+and_condition = { primary_condition ~ ("&&" ~ primary_condition)* }
+primary_condition = { single_condition | "(" ~ condition ~ ")" }
+single_condition = { chance_condition | math_condition  | history_condition}
+
+
+// Statements
+return_statement = { return_key ~ action }
+if_statement = { if_key ~ condition ~ "{" ~ return_statement ~ "}" }
+statement = { if_statement | return_statement }
+statement_block = { "{" ~ statement* ~ "}" }
+
+
+// Strategy
+react_function = { def_func_key ~ react_key ~ "()" ~ statement_block }
+strategy_definition = { strategy_key ~ identifier ~ "{" ~ react_function ~ "}"}
+
+
+// Simulation (count = number of agents per strategy)
+distribution_entry = { strategy_key ~ identifier ~ ":" ~ number }
+distribution_block = { distribution_key ~ "{" ~ distribution_entry* ~ "}" }
+
+payoff_entry = { (temptation_key | reward_key | punishment_key | sucker_key) ~ ":" ~ number }
+payoff_block = { payoff_key ~ "{" ~ payoff_entry* ~ "}" }
+
+simulation_param_entry = { 
+    payoff_block | 
+    distribution_block | 
+    (selection_pressure_key ~ ":" ~ number) | 
+    (mutation_rate_key ~ ":" ~ number) | 
+    (number_of_generation_key ~ ":" ~ number) | 
+    (matches_per_generation_key ~ ":" ~ number) | 
+    (rounds_per_match_key ~ ":" ~ number) 
+}
+
+
+simulation_param_block = { simulation_key ~ "{" ~ simulation_param_entry* ~ "}" }
+
+// Main
+main = { SOI ~ simulation_param_block ~ strategy_definition* ~ EOI }
